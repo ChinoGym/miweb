@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema de Hojas de Responsabilidad</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            /* Fondo Azul Oscuro */
+            background-color: #1a237e;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            color: white;
+            position: relative;
+            /* Añadido un pequeño relleno superior para que los logos no toquen el borde */
+            padding-top: 20px;
+        }
+
+        /* Estilos generales de las cajas centrales */
+        #login, #panel {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            width: 300px;
+            text-align: center;
+            color: #333;
+            z-index: 10;
+        }
+
+        /* Estilos para el logotipo central (logotipo.jpg) */
+        #login img.logo-central {
+            max-width: 120px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+
+        /* --- ESTILOS MODIFICADOS PARA LOS LOGOS GRANDES DE ESQUINA --- */
+        .logo-esquina {
+            position: absolute;
+            /* ¡Aumentado a 200px para el efecto de zoom! */
+            width: 200px;
+            height: auto; /* Mantiene la proporción */
+            padding: 15px; /* Ajuste del relleno */
+            z-index: 5;
+        }
+
+        /* Posicionamiento del logo MCD.PNG */
+        #logo-mcd {
+            top: 0;
+            left: 0;
+        }
+
+        /* Posicionamiento del logo OSN2.PNG */
+        #logo-osn2 {
+            top: 0;
+            right: 0;
+        }
+        /* ------------------------------------------------ */
+
+        input[type="text"], input[type="password"], input[type="number"] {
+            width: 90%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background-color: #0078D7;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #005fa3;
+        }
+
+        #panel { display: none; }
+    </style>
+</head>
+<body>
+
+    <img src="MCD.PNG" alt="Logo MCD" class="logo-esquina" id="logo-mcd" />
+    <img src="OSN2.PNG" alt="Logo OSN2" class="logo-esquina" id="logo-osn2" />
+
+    <div id="login">
+        <img src="logotipo.jpg" alt="Logotipo Central" class="logo-central" />
+        <h2>Ingreso al Sistema</h2>
+        <input type="text" id="user" placeholder="Usuario" />
+        <input type="password" id="pass" placeholder="Contraseña" />
+        <br/>
+        <button id="btnLogin">Entrar</button>
+    </div>
+
+    <div id="panel">
+        <h2>Ver Hoja de Responsabilidad</h2>
+        <input type="number" id="numeroHoja" placeholder="Ingrese número de hoja" />
+        <br/>
+        <button id="btnBuscar">Abrir Hoja PDF</button>
+        <button id="btnSalir" style="background-color:red; margin-left:10px;">Salir</button>
+    </div>
+
+    <script defer>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Referencias al DOM
+            const loginDiv = document.getElementById("login");
+            const panelDiv = document.getElementById("panel");
+            const btnLogin = document.getElementById("btnLogin");
+            const btnBuscar = document.getElementById("btnBuscar");
+            const btnSalir = document.getElementById("btnSalir");
+            const inputUser = document.getElementById("user");
+            const inputPass = document.getElementById("pass");
+            const inputNumeroHoja = document.getElementById("numeroHoja");
+
+            // Credenciales
+            const USUARIO = "admin";
+            const PASSWORD = "jose";
+
+            // Función de Log In (separada para ser reutilizada)
+            const hacerLogin = () => {
+                const user = inputUser.value.trim();
+                const pass = inputPass.value.trim();
+
+                if (user === USUARIO && pass === PASSWORD) {
+                    // Si es correcto, oculta login y muestra panel
+                    loginDiv.style.display = "none";
+                    panelDiv.style.display = "block";
+                    inputNumeroHoja.focus(); // Opcional: enfoca el campo de búsqueda después del login
+                } else {
+                    alert("Usuario o contraseña incorrectos");
+                }
+            };
+
+            // Eventos de Log In
+            // 1. Click en el botón "Entrar"
+            btnLogin.addEventListener("click", hacerLogin);
+            
+            // 2. Presionar Enter en el campo de la Contraseña (¡NUEVO!)
+            inputPass.addEventListener("keydown", (e) => {
+                // Verificar si la tecla presionada es "Enter"
+                if (e.key === "Enter") {
+                    e.preventDefault(); // Evita el comportamiento por defecto (ej: enviar formulario)
+                    hacerLogin(); // Llama a la función de inicio de sesión
+                }
+            });
+
+            // Función de Búsqueda y Apertura de PDF (abrirPDF)
+            const abrirPDF = () => {
+                const numero = inputNumeroHoja.value.trim();
+
+                if (numero === "") {
+                    alert("Debe ingresar un número de hoja");
+                    return;
+                }
+
+                // Crea la ruta
+                const rutaPDF = `pdfs/${numero}.pdf`;
+
+                // Abre la ruta en una nueva pestaña
+                window.open(rutaPDF, '_blank');
+            };
+            
+            // Eventos de Búsqueda
+            // 1. Click en el botón "Abrir Hoja PDF"
+            btnBuscar.addEventListener("click", abrirPDF);
+
+            // 2. Presionar Enter en el campo del Número de Hoja (¡MEJORADO!)
+            inputNumeroHoja.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    abrirPDF(); // Llama a la función de abrir PDF
+                }
+            });
+
+            // Función de Salir
+            btnSalir.addEventListener("click", () => {
+                // Oculta panel y muestra login
+                panelDiv.style.display = "none";
+                loginDiv.style.display = "block";
+
+                // Limpia campos
+                inputUser.value = "";
+                inputPass.value = "";
+                inputNumeroHoja.value = "";
+                inputUser.focus(); // Opcional: devuelve el foco al campo de usuario
+            });
+        });
+    </script>
+</body>
+</html>
